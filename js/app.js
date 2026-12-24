@@ -66,6 +66,8 @@ const state = {
   selectedByPlug: new Map(), // plugId -> { sw1, sw2 }
   onlyAvailable: false,
   isBooking: false,
+  isRefreshingPlugs: false,
+  refreshCooldownUntil: 0,
 
   // Logged-in UPN Student session
   student: null, // { uid, email, nim, displayName }
@@ -360,36 +362,82 @@ function startPlugsListener() {
   );
 }
 
+async function fetchPlugsOnce({ manual = false } = {}) {
+  if (state.previewMode) {
+    renderHeaderAndKpi();
+    renderScheduleGrid();
+    return;
+  }
+  const now = Date.now();
+  if (manual && now < state.refreshCooldownUntil) return;
+  if (state.isRefreshingPlugs) return;
+
+  state.isRefreshingPlugs = true;
+  const btn = $('btnRefreshPlugs');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Memuat...';
+  }
+  if (manual) {
+    state.refreshCooldownUntil = now + 3000;
+  }
+
+  try {
+    const plugsQuery = query(collection(state.db, 'plugs'), orderBy('plugNumber', 'asc'));
+    const snap = await getDocs(plugsQuery);
+    setLiveIndicator('connected', state.isAdminVerified ? 'LIVE • Real-time' : 'ONLINE • Mode Hemat');
+    const list = snap.docs.map((d) => normalizePlugRecord(d.id, d.data()));
+    applyPlugsSnapshot(list);
+    updateInitDbCard();
+    if (manual) showToast('Kuota sesi diperbarui.', 'success');
+  } catch (err) {
+    setLiveIndicator('offline', 'Error Firestore');
+    showToast(`Gagal memuat kuota jadwal: ${err.message}`, 'error');
+  } finally {
+    state.isRefreshingPlugs = false;
+    if (btn) {
+      if (manual) {
+        const remainingMs = Math.max(0, state.refreshCooldownUntil - Date.now());
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = 'Refresh Kuota';
+        }, remainingMs);
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Refresh Kuota';
+      }
+    }
+  }
+}
+
+async function fetchMyRegistrationOnce(nim) {
+  try {
+    const snap = await getDoc(doc(state.db, 'registrations', nim));
+    if (snap.exists()) {
+      const data = snap.data();
+      state.myRegistration = {
+        ...data,
+        nim: snap.id,
+        plugNumber: Number(data.plugNumber),
+        shift: Number(data.shift),
+        createdAtDate: toJsDate(data.createdAt)
+      };
+    } else {
+      state.myRegistration = null;
+    }
+  } catch {
+    state.myRegistration = null;
+  }
+  renderStudentGateAndLockedCard();
+  renderScheduleGrid();
+}
+
 function startStudentListeners(nim) {
   stopStudentListeners();
-  setLiveIndicator('connecting', 'Sinkronisasi Real-time...');
-
-  const unsubPlugs = startPlugsListener();
-  const unsubMyReg = onSnapshot(
-    doc(state.db, 'registrations', nim),
-    (snap) => {
-      if (snap.exists()) {
-        const data = snap.data();
-        state.myRegistration = {
-          ...data,
-          nim: snap.id,
-          plugNumber: Number(data.plugNumber),
-          shift: Number(data.shift),
-          createdAtDate: toJsDate(data.createdAt)
-        };
-      } else {
-        state.myRegistration = null;
-      }
-      renderStudentGateAndLockedCard();
-      renderScheduleGrid();
-    },
-    () => {
-      state.myRegistration = null;
-      renderStudentGateAndLockedCard();
-    }
-  );
-
-  state.studentUnsubs.push(unsubPlugs, unsubMyReg);
+  setLiveIndicator('connecting', 'Memuat Jadwal...');
+  // Mode hemat Spark: ambil data 1x saat login (tanpa broadcast onSnapshot ke 280 layar)
+  fetchPlugsOnce({ manual: false });
+  fetchMyRegistrationOnce(nim);
 }
 
 function startAdminListeners() {
@@ -943,6 +991,49 @@ $('filterAvailableOnly').addEventListener('change', (e) => {
   renderScheduleGrid();
 });
 
+$('btnRefreshPlugs')?.addEventListener('click', () => {
+  fetchPlugsOnce({ manual: true });
+});
+
+function applyBookingResultLocally(booked) {
+  if (!booked || state.previewMode) return;
+  const prevReg = state.myRegistration;
+  state.myRegistration = booked;
+
+  const isSamePlug = prevReg && prevReg.plugId === booked.plugId;
+  state.plugs = state.plugs.map((p) => {
+    const next = {
+      ...p,
+      sw1Filled: { ...(p.sw1Filled || { Micromine: 0, Minescape: 0 }) },
+      sw2Filled: { ...(p.sw2Filled || { Deswik: 0, Vulcan: 0 }) }
+    };
+    if (prevReg && !isSamePlug && p.id === prevReg.plugId) {
+      next.filled = Math.max(0, Number(next.filled || 0) - 1);
+      if (prevReg.software1) next.sw1Filled[prevReg.software1] = Math.max(0, Number(next.sw1Filled[prevReg.software1] || 0) - 1);
+      if (prevReg.software2) next.sw2Filled[prevReg.software2] = Math.max(0, Number(next.sw2Filled[prevReg.software2] || 0) - 1);
+    }
+    if (p.id === booked.plugId) {
+      if (!isSamePlug) {
+        next.filled = Number(next.filled || 0) + 1;
+      } else if (prevReg) {
+        if (prevReg.software1 && prevReg.software1 !== booked.software1) {
+          next.sw1Filled[prevReg.software1] = Math.max(0, Number(next.sw1Filled[prevReg.software1] || 0) - 1);
+        }
+        if (prevReg.software2 && prevReg.software2 !== booked.software2) {
+          next.sw2Filled[prevReg.software2] = Math.max(0, Number(next.sw2Filled[prevReg.software2] || 0) - 1);
+        }
+      }
+      if (booked.software1 && (!isSamePlug || !prevReg || prevReg.software1 !== booked.software1)) {
+        next.sw1Filled[booked.software1] = Number(next.sw1Filled[booked.software1] || 0) + 1;
+      }
+      if (booked.software2 && (!isSamePlug || !prevReg || prevReg.software2 !== booked.software2)) {
+        next.sw2Filled[booked.software2] = Number(next.sw2Filled[booked.software2] || 0) + 1;
+      }
+    }
+    return normalizePlugRecord(p.id, next);
+  });
+}
+
 // ==================== 2-STAGE DIRECT BOOKING: TAHAP 1 SESI -> TAHAP 2 SOFTWARE ====================
 async function handleDirectPlugClick(plugId, clickedBtn) {
   if (state.isBooking || !state.student) return;
@@ -957,6 +1048,9 @@ async function handleDirectPlugClick(plugId, clickedBtn) {
 
   try {
     const booked = await submitOrSwitchPlug(plugId, '', '');
+    if (!state.isAdminVerified) {
+      applyBookingResultLocally(booked);
+    }
     const dk = booked.dayKey || booked.dayId;
     showToast(
       isSwitch
@@ -966,6 +1060,9 @@ async function handleDirectPlugClick(plugId, clickedBtn) {
     );
   } catch (err) {
     showToast(err.message || 'Gagal mengunci sesi.', 'error');
+    if (!state.isAdminVerified && !state.previewMode) {
+      fetchPlugsOnce({ manual: false });
+    }
   } finally {
     state.isBooking = false;
     renderHeaderAndKpi();
@@ -996,10 +1093,16 @@ async function handleSoftwareChipClick(plugId, groupKey, swName) {
 
   try {
     const updated = await submitOrSwitchPlug(plugId, nextSw1, nextSw2);
+    if (!state.isAdminVerified) {
+      applyBookingResultLocally(updated);
+    }
     const dk = updated.dayKey || updated.dayId;
     showToast(`${swName} berhasil dikunci di ${dk} Sesi ${updated.shift}!`, 'success');
   } catch (err) {
     showToast(err.message || `Gagal memilih ${swName}.`, 'error');
+    if (!state.isAdminVerified && !state.previewMode) {
+      fetchPlugsOnce({ manual: false });
+    }
   } finally {
     state.isBooking = false;
     renderHeaderAndKpi();
