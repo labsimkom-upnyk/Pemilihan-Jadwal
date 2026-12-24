@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemilihan Jadwal Praktikum Lab Simkom 2027 — UPNVY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="m9 16 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 id="siteTitle" class="brand-title">Pemilihan Jadwal Praktikum Lab Simkom 2027</h1>
+          <div class="brand-meta">
+            <span id="liveBadge" class="live-badge connecting">
+              <span class="pulse-dot"></span>
+              <span id="liveText">Menghubungkan...</span>
+            </span>
+            <span class="meta-sep">•</span>
+            <span id="backendLabel" class="mono-sm">Firebase Auth + Firestore</span>
+            <span class="meta-sep">•</span>
+            <span id="openStatusPill" class="status-pill open">DIBUKA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Logged-in Student Pill -->
+        <div id="studentSessionPill" class="user-pill hidden">
+          <div class="user-pill-text">
+            <span id="sessionNimBadge" class="mono font-bold">112230073</span>
+            <span id="sessionNameBadge" class="muted-sm">Mahasiswa</span>
+          </div>
+          <button id="btnStudentLogout" class="btn btn-xs btn-ghost">Keluar</button>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Navigasi utama">
+          <button class="nav-tab active" data-view="schedule" id="navSchedule">War Jadwal</button>
+          <button class="nav-tab" data-view="admin" id="navAdmin">Panel Asisten</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- SETUP REQUIRED BANNER (Preview Mode only) -->
+    <div id="setupBanner" class="banner setup-banner hidden">
+      <div class="banner-body">
+        <strong>Mode Pratinjau Lokal (Firebase Belum Dikonfigurasi)</strong>
+        <p>
+          File <code>firebase-config.js</code> masih placeholder. Di mode pratinjau ini kamu bisa langsung simulasi login dengan email <code>@student.upnyk.ac.id</code> dan klik Plug 1-klik tanpa formulir.
+          Untuk online di GitHub Pages, lengkapi <code>firebase-config.js</code>, aktifkan <strong>Google Sign-In</strong>, dan publikasikan <code>firestore.rules</code> sesuai <code>README.md</code>.
+        </p>
+      </div>
+      <span class="status-pill warn">MODE PRATINJAU</span>
+    </div>
+
+    <!-- ==================== VIEW 1: PRAKTIKAN (GATE + SCHEDULE) ==================== -->
+    <section id="viewSchedule" class="view active">
+      <!-- MANDATORY UPN EMAIL LOGIN GATE -->
+      <div id="studentLoginGate" class="gate-wrap">
+        <div class="card gate-card">
+          <h2 id="gateTitle" class="gate-title">Masuk Sebelum Memilih Jadwal Praktikum</h2>
+          <p class="muted" style="margin-bottom: 1.1rem;">
+            Gunakan Email Mahasiswa (<strong><code>NIM@student.upnyk.ac.id</code></strong>)
+          </p>
+
+          <!-- Production Google Sign-In Button -->
+          <div id="prodGoogleLoginBox">
+            <button id="btnGoogleUpnLogin" type="button" class="btn btn-google btn-full">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/>
+                <path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.29a12 12 0 0 0 0 10.8l4-3.1z"/>
+                <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.6l4 3.1c.94-2.84 3.59-4.95 6.71-4.95z"/>
+              </svg>
+              <span>Masuk dengan Google (@student.upnyk.ac.id)</span>
+            </button>
+          </div>
+
+          <!-- Preview Mode Simulated UPN Login Form (ONLY shown when firebase-config.js is not configured) -->
+          <form id="previewStudentLoginForm" class="stack-form hidden">
+            <div class="field">
+              <label for="previewEmailInput">Simulasi Email UPN Mahasiswa</label>
+              <input
+                type="email"
+                id="previewEmailInput"
+                class="input mono"
+                placeholder="112230073@student.upnyk.ac.id"
+                value="112230073@student.upnyk.ac.id"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="previewNameInput">Simulasi Nama Akun Google Kampus</label>
+              <input
+                type="text"
+                id="previewNameInput"
+                class="input"
+                placeholder="Contoh: Muhammad Zaid"
+                value="Muhammad Zaid"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Masuk Simulasi Akun UPN</button>
+          </form>
+
+          <div id="gateLoginError" class="form-error hidden" style="margin-top:0.9rem;"></div>
+        </div>
+      </div>
+
+      <!-- MAIN SCHEDULE AREA (VISIBLE ONLY AFTER UPN EMAIL LOGIN) -->
+      <div id="studentMainArea" class="hidden">
+        <!-- Announcement & Mode Info (disembunyikan) -->
+        <div id="announcementBanner" class="banner info hidden">
+          <div class="banner-body">
+            <strong id="bannerHeading">Sistem Rebutan Real-Time (First-Commit-Wins)</strong>
+            <p id="announcementText">Memuat informasi jadwal...</p>
+          </div>
+          <div class="banner-badges">
+            <span id="deadlineCountdownBadge" class="deadline-badge hidden">Batas Waktu: -</span>
+            <span id="validationModeBadge" class="mode-badge">Verifikasi: Email @student.upnyk.ac.id</span>
+          </div>
+        </div>
+
+        <!-- Locked Ticket Card (automatically shown if logged-in student already booked!) -->
+        <div id="myLockedCard" class="card locked-ticket-card hidden">
+          <div class="locked-card-head">
+            <div>
+              <span id="lockedStatusBadge" class="badge-success-solid">JADWAL PILIHANMU SAAT INI</span>
+              <h2 class="section-title" style="margin-top:0.35rem;" id="lockedPlugHeading">Plug 1 — Shift 1</h2>
+            </div>
+            <button id="btnCopyMyTicket" class="btn btn-sm btn-outline">Salin Bukti Tiket</button>
+          </div>
+          <div id="myLockedReceiptGrid" class="receipt-grid"></div>
+          <p id="lockedFooterHint" class="muted-sm">Kamu masih bisa klik tombol <strong>Pindah ke Plug</strong> lain yang tersedia sebelum batas waktu dari asisten berakhir.</p>
+        </div>
+
+        <!-- KPI Strip (disembunyikan) -->
+        <div class="kpi-grid hidden">
+          <div class="kpi-card">
+            <div class="kpi-label">NIM Aktif (Dari Email)</div>
+            <div class="kpi-value mono text-primary" id="kpiMyNim">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Kursi Terisi</div>
+            <div class="kpi-value mono"><span id="kpiFilled">0</span> <span class="kpi-sub">/ <span id="kpiQuota">280</span></span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sisa Kursi Tersedia</div>
+            <div class="kpi-value mono text-emerald" id="kpiRemaining">280</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sesi Tersedia</div>
+            <div class="kpi-value mono"><span id="kpiAvailPlugs">15</span> <span class="kpi-sub">/ 15 Sesi</span></div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div class="day-chips" id="dayChips">
+            <button class="chip active" data-day="ALL">Semua Hari (15 Sesi)</button>
+            <button class="chip" data-day="Senin">Senin</button>
+            <button class="chip" data-day="Selasa">Selasa</button>
+            <button class="chip" data-day="Rabu">Rabu</button>
+            <button class="chip" data-day="Kamis">Kamis</button>
+            <button class="chip" data-day="Jumat">Jumat</button>
+          </div>
+          <label class="toggle-inline">
+            <input type="checkbox" id="filterAvailableOnly" />
+            <span>Hanya tampilkan yang tersedia</span>
+          </label>
+        </div>
+
+        <!-- Plug Schedule Container -->
+        <div id="scheduleContainer" class="schedule-days">
+          <div class="empty-state">Memuat daftar Plug secara real-time...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ADMIN / ASISTEN PANEL ==================== -->
+    <section id="viewAdmin" class="view">
+      <!-- Admin Login Gate -->
+      <div id="adminLoginCard" class="card card-narrow">
+        <h2 class="section-title">Login Portal Asisten / Admin</h2>
+        <p id="adminLoginSubtitle" class="muted">
+          Masuk dengan akun <strong>Email &amp; Password</strong> (atau akun Google asisten) yang terdaftar di koleksi Firestore <code>admins/{uid}</code>.
+        </p>
+        <form id="adminLoginForm" class="stack-form">
+          <div class="field">
+            <label for="adminEmailInput">Email Asisten</label>
+            <input type="email" id="adminEmailInput" class="input" placeholder="asisten@praktikum.ac.id" required autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="adminPasswordInput">Password</label>
+            <input type="password" id="adminPasswordInput" class="input" placeholder="Masukkan password..." required autocomplete="current-password" />
+          </div>
+          <div id="adminLoginError" class="form-error hidden"></div>
+          <div id="adminUidHelper" class="uid-helper hidden"></div>
+          <button type="submit" id="btnAdminLoginSubmit" class="btn btn-primary btn-full">Masuk dengan Email &amp; Password</button>
+        </form>
+
+        <div id="adminGoogleDivider" class="or-divider"><span>atau</span></div>
+        <button id="btnAdminGoogleLogin" type="button" class="btn btn-google btn-full">
+          <span>Masuk Admin dengan Akun Google</span>
+        </button>
+      </div>
+
+      <!-- Admin Dashboard -->
+      <div id="adminDashboard" class="hidden">
+        <!-- First-time DB initialization prompt -->
+        <div id="initDbCard" class="banner setup-banner hidden">
+          <div class="banner-body">
+            <strong>Database Firestore Masih Kosong</strong>
+            <p>Klik tombol di samping untuk membuat dokumen <code>config/main</code> dan seluruh <strong>15 Sesi Jadwal (ACARA 1–6, 26 Apr – 13 Jun 2027)</strong> secara otomatis.</p>
+          </div>
+          <button id="btnInitFirestore" class="btn btn-primary">Inisialisasi 15 Sesi &amp; Pengaturan Awal</button>
+        </div>
+
+        <div class="admin-header-bar">
+          <div>
+            <h2 class="section-title">Panel Kontrol Asisten</h2>
+            <p class="muted">Login sebagai <strong id="adminCurrentEmail">-</strong>. Perubahan langsung ter-broadcast real-time ke seluruh praktikan.</p>
+          </div>
+          <div class="admin-header-actions">
+            <button id="btnExportXlsx" class="btn btn-emerald">Unduh Excel Final (.xlsx)</button>
+            <button id="btnExportCsv" class="btn btn-outline">Unduh CSV (.csv)</button>
+            <button id="btnAdminLogout" class="btn btn-ghost">Keluar</button>
+          </div>
+        </div>
+
+        <!-- Admin Quick Controls Strip -->
+        <div class="admin-kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Status Pendaftaran</div>
+            <div class="admin-toggle-row">
+              <span id="adminOpenLabel" class="status-pill open">DIBUKA</span>
+              <button id="btnToggleOpen" class="btn btn-sm btn-outline">Tutup Sekarang</button>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Praktikan Terkunci</div>
+            <div class="kpi-value mono"><span id="adminTotalRegs">0</span> <span class="kpi-sub">/ <span id="adminTotalQuota">300</span></span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Filter Whitelist NIM</div>
+            <div class="admin-toggle-row">
+              <span id="adminWhitelistLabel" class="status-pill neutral">NONAKTIF</span>
+              <button id="btnToggleWhitelist" class="btn btn-sm btn-outline">Aktifkan</button>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Progres Whitelist</div>
+            <div class="kpi-value mono"><span id="adminWlDone">0</span> <span class="kpi-sub">/ <span id="adminWlTotal">0</span> NIM</span></div>
+          </div>
+        </div>
+
+        <!-- Admin Sub-navigation -->
+        <div class="subtabs">
+          <button class="subtab active" data-admintab="registrations">Rekap Pendaftar Real-Time</button>
+          <button class="subtab" data-admintab="quotas">Kuota Plug &amp; Pengaturan</button>
+          <button class="subtab" data-admintab="whitelist">Kelola Whitelist NIM</button>
+        </div>
+
+        <!-- SUBTAB A: REGISTRATIONS -->
+        <div id="adminTabRegistrations" class="admin-tab active">
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="toolbar-filters">
+                <input type="text" id="adminSearchInput" class="input input-sm" placeholder="Cari NIM, email, nama, tiket..." />
+                <select id="adminPlugFilter" class="input input-sm">
+                  <option value="ALL">Semua Plug (1–15)</option>
+                </select>
+                <select id="adminStatusFilter" class="input input-sm">
+                  <option value="ALL">Semua Status Whitelist</option>
+                  <option value="verified">Terdaftar di Whitelist</option>
+                  <option value="unlisted">Email UPN (Non-Whitelist)</option>
+                </select>
+              </div>
+              <button id="btnResetAllRegs" class="btn btn-sm btn-danger-outline">Reset Semua Pendaftar</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Hari &amp; Sesi</th>
+                    <th>Software (1 / 2 / Wajib)</th>
+                    <th>NIM (Dari Email)</th>
+                    <th>Email UPN &amp; Nama</th>
+                    <th>Kelas (Whitelist)</th>
+                    <th>Waktu Kunci (WIB)</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRegsTbody">
+                  <tr><td colspan="8" class="table-empty">Belum ada praktikan yang mengunci jadwal.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB B: QUOTAS & SETTINGS -->
+        <div id="adminTabQuotas" class="admin-tab">
+          <div class="admin-two-col" style="grid-template-columns: 1fr;">
+            <div class="card">
+              <h3 class="card-title">Pengaturan Umum &amp; Whitelist</h3>
+              <form id="settingsForm" class="stack-form">
+                <div class="field">
+                  <label for="settingTitle">Judul Praktikum</label>
+                  <input type="text" id="settingTitle" class="input" required maxlength="120" />
+                </div>
+                <div class="field hidden">
+                  <label for="settingAnnouncement">Teks Pengumuman Halaman Utama</label>
+                  <textarea id="settingAnnouncement" class="input" rows="3" maxlength="500"></textarea>
+                </div>
+                <div class="field">
+                  <label for="settingCloseAt">Batas Waktu Pemilihan &amp; Ganti Jadwal (WIB) <span class="opt">(opsional)</span></label>
+                  <div class="inline-form" style="margin-top:0;">
+                    <input type="datetime-local" id="settingCloseAt" class="input mono-sm" />
+                    <button type="button" id="btnClearCloseAt" class="btn btn-sm btn-outline">Tanpa Batas</button>
+                  </div>
+                  <p class="muted-sm">Jika diisi, praktikan bebas pindah Plug hingga waktu ini lalu otomatis terkunci permanen oleh server Firestore.</p>
+                </div>
+                <label class="checkbox-card">
+                  <input type="checkbox" id="settingWhitelistEnabled" />
+                  <div>
+                    <strong>Batasi Hanya NIM yang Ada di Whitelist Asisten</strong>
+                    <p class="muted-sm">Jika aktif, selain wajib login <code>@student.upnyk.ac.id</code>, NIM mahasiswa juga wajib terdaftar di daftar Whitelist (berguna agar mahasiswa jurusan/angkatan lain tidak bisa ikut mengambil kuota).</p>
+                  </div>
+                </label>
+                <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+              </form>
+            </div>
+
+            <div class="card hidden">
+              <h3 class="card-title">Atur Kuota Massal (Per Software / Sesi)</h3>
+              <p class="muted-sm">Ubah kuota <strong>per software</strong> (Micromine, Minescape, Deswik, Vulcan) di seluruh 15 sesi. Total kuota sesi otomatis = 2 × nilai ini.</p>
+              <form id="bulkQuotaForm" class="inline-form">
+                <input type="number" id="bulkQuotaInput" class="input mono" min="1" max="250" value="10" required />
+                <button type="submit" class="btn btn-primary">Terapkan ke Semua Sesi</button>
+              </form>
+              <div class="quick-quota-btns">
+                <button type="button" class="chip bulk-preset" data-val="1">1/sw (2 total)</button>
+                <button type="button" class="chip bulk-preset" data-val="5">5/sw (10 total)</button>
+                <button type="button" class="chip bulk-preset" data-val="8">8/sw (16 total)</button>
+                <button type="button" class="chip bulk-preset" data-val="10">10/sw (20 total)</button>
+                <button type="button" class="chip bulk-preset" data-val="12">12/sw (24 total)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 1.25rem;">
+            <h3 class="card-title">Atur Kuota Individual per Sesi (15 Sesi)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Sesi</th>
+                    <th>Waktu</th>
+                    <th>Micromine / Minescape</th>
+                    <th>Deswik / Vulcan</th>
+                    <th>Terisi / Total</th>
+                    <th>Kuota / Software</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminQuotaTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB C: WHITELIST -->
+        <div id="adminTabWhitelist" class="admin-tab">
+          <div class="admin-two-col" style="grid-template-columns: 1fr;">
+            <div class="card">
+              <h3 class="card-title">Impor Whitelist dari File Excel / CSV</h3>
+              <p class="muted-sm">Unggah file <code>.xlsx</code> atau <code>.csv</code> berisi kolom <strong>NIM</strong> (atau email UPN), <strong>Nama</strong> (opsional), dan <strong>Kelas</strong> (opsional). Data Nama &amp; Kelas akan otomatis melengkapi hasil ekspor Excel final.</p>
+              <form id="whitelistUploadForm" class="stack-form">
+                <input type="file" id="whitelistFileInput" class="input" accept=".xlsx,.csv,.txt" required />
+                <label class="toggle-inline">
+                  <input type="checkbox" id="whitelistUploadReplace" />
+                  <span>Ganti seluruh Whitelist yang lama</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Unggah &amp; Impor File</button>
+              </form>
+            </div>
+
+            <div class="card hidden">
+              <h3 class="card-title">Copy-Paste Daftar NIM Massal</h3>
+              <p class="muted-sm">Satu baris per praktikan. Format: <code>NIM, Nama Lengkap, Kelas</code> (bisa juga hanya NIM saja).</p>
+              <form id="whitelistPasteForm" class="stack-form">
+                <textarea id="whitelistPasteText" class="input mono-sm" rows="5" placeholder="112230073, Muhammad Zaid, A&#10;112230074, Siti Rahma, B&#10;112230075, Budi Santoso, A"></textarea>
+                <label class="toggle-inline">
+                  <input type="checkbox" id="whitelistPasteReplace" />
+                  <span>Ganti seluruh Whitelist yang lama</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Impor dari Teks</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 1.25rem;">
+            <div class="table-toolbar">
+              <div class="toolbar-filters">
+                <input type="text" id="wlSearchInput" class="input input-sm" placeholder="Cari NIM / nama di whitelist..." />
+                <select id="wlStatusFilter" class="input input-sm">
+                  <option value="ALL">Semua Status</option>
+                  <option value="unregistered">Belum Memilih</option>
+                  <option value="registered">Sudah Memilih</option>
+                </select>
+              </div>
+              <button id="btnClearWhitelist" class="btn btn-sm btn-danger-outline">Kosongkan Whitelist</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>NIM</th>
+                    <th>Nama (Whitelist)</th>
+                    <th>Kelas</th>
+                    <th>Status Pemilihan</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminWhitelistTbody">
+                  <tr><td colspan="6" class="table-empty">Belum ada data Whitelist NIM.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL PINDAH PLUG (ADMIN) ==================== -->
+  <div id="moveModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">MODERASI ASISTEN</span>
+          <h2 class="modal-title">Pindahkan Plug Praktikan</h2>
+        </div>
+        <button id="btnCloseMoveModal" class="icon-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <p id="moveStudentInfo" class="muted"></p>
+      <form id="moveForm" class="stack-form">
+        <input type="hidden" id="moveRegNim" />
+        <div class="field">
+          <label for="moveTargetPlug">Pilih Hari &amp; Sesi Tujuan</label>
+          <select id="moveTargetPlug" class="input" required></select>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="moveTargetSw1">Software 1 (Acara 1–3)</label>
+            <select id="moveTargetSw1" class="input" required>
+              <option value="Micromine">Micromine</option>
+              <option value="Minescape">Minescape</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="moveTargetSw2">Software 2 (Acara 5–6)</label>
+            <select id="moveTargetSw2" class="input" required>
+              <option value="Deswik">Deswik</option>
+              <option value="Vulcan">Vulcan</option>
+            </select>
+          </div>
+        </div>
+        <label class="toggle-inline">
+          <input type="checkbox" id="moveForceCheck" />
+          <span>Paksa pindah meski kuota penuh (otomatis menambah kuota tujuan +1)</span>
+        </label>
+        <div id="moveError" class="form-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelMove" class="btn btn-ghost">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Perpindahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- ExcelJS untuk ekspor .xlsx 3-sheet & impor .xlsx Whitelist langsung di browser Admin -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
