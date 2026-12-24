@@ -375,6 +375,13 @@ code {
   color: #fff;
 }
 
+.filter-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 .toggle-inline {
   display: inline-flex;
   align-items: center;
