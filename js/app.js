@@ -180,7 +180,7 @@ function showToast(msg, type = 'info') {
 }
 
 function setLiveIndicator(mode, text) {
-  $('liveBadge').className = `live-badge ${mode}`;
+  $('liveBadge').className = `live-badge ${mode} hidden`;
   $('liveText').textContent = text;
 }
 
