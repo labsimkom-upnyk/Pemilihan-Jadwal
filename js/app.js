@@ -32,6 +32,7 @@ import {
   SOFTWARE_1_OPTIONS,
   SOFTWARE_2_OPTIONS,
   MANDATORY_SOFTWARE,
+  MANDATORY_SOFTWARES_LABEL,
   ACARA_LIST,
   DAYS_ORDER,
   DEFAULT_SW_QUOTA,
@@ -826,7 +827,7 @@ function renderScheduleGrid(changedIds = new Set()) {
   if (state.plugs.length === 0) {
     container.innerHTML = `
       <div class="empty-state">
-        Jadwal 15 Sesi (ACARA 1–6) belum diinisialisasi di Firestore. Asisten silakan login di tab <strong>Panel Asisten</strong> lalu klik <strong>Inisialisasi 15 Sesi &amp; Pengaturan Awal</strong>.
+        Jadwal 15 Sesi (ACARA 1–7) belum diinisialisasi di Firestore. Asisten silakan login di tab <strong>Panel Asisten</strong> lalu klik <strong>Inisialisasi 15 Sesi &amp; Pengaturan Awal</strong>.
       </div>`;
     return;
   }
@@ -855,18 +856,17 @@ function renderScheduleGrid(changedIds = new Set()) {
 
   const html = [];
   for (const [, group] of groups) {
-    const holidayBanner = `<span class="day-subtitle">Berlaku di seluruh ACARA 1–6</span>`;
+    const holidayBanner = `<span class="day-subtitle">Berlaku di seluruh ACARA 1–7</span>`;
 
     const rowsHtml = group.items
       .map((p) => {
         const isMySession = alreadyLocked && state.myRegistration.plugId === p.id;
-        const mySw1 = isMySession ? state.myRegistration.software1 || '' : '';
         const mySw2 = isMySession ? state.myRegistration.software2 || '' : '';
-        const hasBothSw = isMySession && Boolean(mySw1 && mySw2);
+        const hasChosenSw = isMySession && Boolean(mySw2);
         const isFull = p.isFull && !isMySession;
         const isLow = !isFull && !isMySession && p.remaining <= 3;
         const rowClass = isMySession
-          ? hasBothSw
+          ? hasChosenSw
             ? 'is-selected'
             : 'is-selected needs-sw'
           : isFull
@@ -881,8 +881,8 @@ function renderScheduleGrid(changedIds = new Set()) {
         let btnClass = 'btn-primary';
         let btnText = 'Pilih';
         if (isMySession) {
-          btnClass = hasBothSw ? 'btn-emerald' : '';
-          btnText = hasBothSw ? 'Terpilih ✓' : '';
+          btnClass = hasChosenSw ? 'btn-emerald' : '';
+          btnText = hasChosenSw ? 'Terpilih ✓' : '';
         } else if (!active) {
           btnClass = 'btn-locked';
           btnText = expired ? 'Berakhir' : 'Ditutup';
@@ -895,7 +895,7 @@ function renderScheduleGrid(changedIds = new Set()) {
         }
 
         const actionHtml =
-          isMySession && !hasBothSw
+          isMySession && !hasChosenSw
             ? ''
             : `<button
                 type="button"
@@ -906,13 +906,11 @@ function renderScheduleGrid(changedIds = new Set()) {
                 ${esc(btnText)}
               </button>`;
 
-        const sw1F = p.sw1Filled || { Micromine: 0, Minescape: 0 };
-        const sw1Q = p.sw1Quota || { Micromine: 10, Minescape: 10 };
         const sw2F = p.sw2Filled || { Deswik: 0, Vulcan: 0 };
         const sw2Q = p.sw2Quota || { Deswik: 10, Vulcan: 10 };
 
         const makeSwChip = (groupKey, name, filled, quota) => {
-          const isChosen = (groupKey === 'sw1' ? mySw1 : mySw2) === name;
+          const isChosen = mySw2 === name;
           const swFull = filled >= quota && !isChosen;
           const canClickSw = active && isMySession && !swFull && !isChosen;
           const cls = `session-sw-chip is-clickable${isChosen ? ' selected' : ''}${swFull ? ' full' : ''}`;
@@ -929,9 +927,6 @@ function renderScheduleGrid(changedIds = new Set()) {
             <div class="session-sw-drawer">
               <span class="sw-drawer-label">Pilih Software:</span>
               <div class="session-col-quotas">
-                ${makeSwChip('sw1', 'Micromine', sw1F.Micromine, sw1Q.Micromine)}
-                ${makeSwChip('sw1', 'Minescape', sw1F.Minescape, sw1Q.Minescape)}
-                <span class="sw-pair-sep" aria-hidden="true">|</span>
                 ${makeSwChip('sw2', 'Deswik', sw2F.Deswik, sw2Q.Deswik)}
                 ${makeSwChip('sw2', 'Vulcan', sw2F.Vulcan, sw2Q.Vulcan)}
               </div>
@@ -1082,9 +1077,9 @@ async function handleSoftwareChipClick(plugId, groupKey, swName) {
     return;
   }
 
-  const nextSw1 = groupKey === 'sw1' ? swName : state.myRegistration.software1 || '';
-  const nextSw2 = groupKey === 'sw2' ? swName : state.myRegistration.software2 || '';
-  if (nextSw1 === (state.myRegistration.software1 || '') && nextSw2 === (state.myRegistration.software2 || '')) {
+  const nextSw1 = '';
+  const nextSw2 = swName;
+  if (nextSw2 === (state.myRegistration.software2 || '')) {
     return;
   }
 
@@ -1415,7 +1410,7 @@ function renderReceiptHtml(reg) {
       <span class="receipt-val mono">${esc(reg.ticketCode)}</span>
     </div>
     <div class="receipt-item">
-      <span class="receipt-label">Hari &amp; Sesi (Acara 1–6)</span>
+      <span class="receipt-label">Hari &amp; Sesi (Acara 1–7)</span>
       <span class="receipt-val">${esc(dk)} • Sesi ${reg.shift}</span>
     </div>
     <div class="receipt-item span-2">
@@ -1423,16 +1418,12 @@ function renderReceiptHtml(reg) {
       <span class="receipt-val">${esc(reg.waktu)}</span>
     </div>
     <div class="receipt-item">
-      <span class="receipt-label">Software 1 (Acara 1–3)</span>
-      <span class="receipt-val">${esc(reg.software1 || '-')}</span>
-    </div>
-    <div class="receipt-item">
-      <span class="receipt-label">Software 2 (Acara 5–6)</span>
+      <span class="receipt-label">Software Pilihan (Acara 6–7)</span>
       <span class="receipt-val">${esc(reg.software2 || '-')}</span>
     </div>
-    <div class="receipt-item span-2">
-      <span class="receipt-label">Software Wajib (Acara 4)</span>
-      <span class="receipt-val">${esc(reg.mandatorySoftware || MANDATORY_SOFTWARE)}</span>
+    <div class="receipt-item">
+      <span class="receipt-label">Software Wajib (Acara 1–5)</span>
+      <span class="receipt-val">${esc(MANDATORY_SOFTWARES_LABEL)}</span>
     </div>
     <div class="receipt-item">
       <span class="receipt-label">NIM (Dari Email UPN)</span>
@@ -1600,7 +1591,7 @@ $('btnInitFirestore').addEventListener('click', async () => {
       }
     }
     await batch.commit();
-    showToast('Berhasil! 15 Sesi (ACARA 1–6) dan pengaturan awal telah dibuat di Firestore.', 'success');
+    showToast('Berhasil! 15 Sesi (ACARA 1–7) dan pengaturan awal telah dibuat di Firestore.', 'success');
   } catch (err) {
     showToast(`Gagal inisialisasi Firestore: ${err.message}`, 'error');
   } finally {
@@ -1732,9 +1723,8 @@ function renderAdminRegistrationsTable(regsInput) {
           <div class="muted-sm">${esc(r.waktu)}</div>
         </td>
         <td>
-          <span class="sw-pill-tag">${esc(r.software1 || '-')}</span>
           <span class="sw-pill-tag">${esc(r.software2 || '-')}</span>
-          <span class="sw-pill-tag spry">${esc(r.mandatorySoftware || MANDATORY_SOFTWARE)}</span>
+          <span class="sw-pill-tag spry">${esc(MANDATORY_SOFTWARES_LABEL)}</span>
         </td>
         <td class="mono font-bold">${esc(r.nim)}</td>
         <td>
@@ -1769,7 +1759,7 @@ $('adminStatusFilter').addEventListener('change', () => renderAdminRegistrations
 function renderAdminQuotaTable() {
   const tbody = $('adminQuotaTbody');
   if (state.plugs.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Klik Inisialisasi 15 Sesi terlebih dahulu.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="table-empty">Klik Inisialisasi 15 Sesi terlebih dahulu.</td></tr>';
     return;
   }
 
@@ -1784,24 +1774,21 @@ function renderAdminQuotaTable() {
   for (const [dayKey, items] of byDay) {
     rows.push(`
       <tr class="quota-day-row">
-        <td colspan="7">${esc(dayKey)}</td>
+        <td colspan="6">${esc(dayKey)}</td>
       </tr>
     `);
     for (const p of items) {
-      const sw1F = p.sw1Filled || { Micromine: 0, Minescape: 0 };
-      const sw1Q = p.sw1Quota || { Micromine: 10, Minescape: 10 };
       const sw2F = p.sw2Filled || { Deswik: 0, Vulcan: 0 };
       const sw2Q = p.sw2Quota || { Deswik: 10, Vulcan: 10 };
-      const minPerSw = Math.max(sw1F.Micromine, sw1F.Minescape, sw2F.Deswik, sw2F.Vulcan, 1);
+      const minPerSw = Math.max(sw2F.Deswik, sw2F.Vulcan, 1);
       rows.push(`
       <tr>
         <td><strong>Sesi ${p.shift}</strong></td>
         <td class="mono-sm">${esc(p.waktu)}</td>
-        <td class="mono-sm">${sw1F.Micromine}/${sw1Q.Micromine} • ${sw1F.Minescape}/${sw1Q.Minescape}</td>
         <td class="mono-sm">${sw2F.Deswik}/${sw2Q.Deswik} • ${sw2F.Vulcan}/${sw2Q.Vulcan}</td>
         <td class="mono-sm">${p.filled} / ${p.quota}</td>
         <td>
-          <input type="number" class="input quota-input mono" id="quotaInput-${esc(p.id)}" value="${sw1Q.Micromine}" min="${minPerSw}" max="250" />
+          <input type="number" class="input quota-input mono" id="quotaInput-${esc(p.id)}" value="${sw2Q.Deswik}" min="${minPerSw}" max="250" />
         </td>
         <td>
           <button class="btn btn-xs btn-primary btn-save-quota" data-id="${esc(p.id)}" data-num="${p.plugNumber}">Simpan</button>
@@ -1823,12 +1810,7 @@ function renderAdminQuotaTable() {
         return;
       }
       if (plug) {
-        const minNeeded = Math.max(
-          plug.sw1Filled.Micromine,
-          plug.sw1Filled.Minescape,
-          plug.sw2Filled.Deswik,
-          plug.sw2Filled.Vulcan
-        );
+        const minNeeded = Math.max(plug.sw2Filled.Deswik, plug.sw2Filled.Vulcan);
         if (perSw < minNeeded) {
           showToast(`Kuota per software tidak bisa < ${minNeeded} (sudah terisi).`, 'error');
           return;
@@ -2087,7 +2069,7 @@ function openMoveModal(nim) {
   const reg = state.registrationsRaw.find((r) => r.nim === nim);
   if (!reg) return;
   $('moveRegNim').value = nim;
-  $('moveStudentInfo').textContent = `${reg.nim} (${reg.email}) — saat ini: ${reg.dayKey || reg.dayId} Sesi ${reg.shift}, ${reg.software1 || '-'} + ${reg.software2 || '-'} + Spry`;
+  $('moveStudentInfo').textContent = `${reg.nim} (${reg.email}) — saat ini: ${reg.dayKey || reg.dayId} Sesi ${reg.shift}, Pilihan: ${reg.software2 || '-'} (Wajib: ${MANDATORY_SOFTWARES_LABEL})`;
   $('moveForceCheck').checked = false;
   $('moveError').classList.add('hidden');
 
@@ -2097,7 +2079,6 @@ function openMoveModal(nim) {
         `<option value="${esc(p.id)}" ${p.id === reg.plugId ? 'selected' : ''}>${esc(p.dayKey || p.dayId)} Sesi ${p.shift} (${p.waktu}) [Terisi ${p.filled}/${p.quota}]</option>`
     )
     .join('');
-  if (reg.software1) $('moveTargetSw1').value = reg.software1;
   if (reg.software2) $('moveTargetSw2').value = reg.software2;
 
   $('moveModal').classList.remove('hidden');
@@ -2110,7 +2091,7 @@ $('moveForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const nim = $('moveRegNim').value;
   const targetPlugId = $('moveTargetPlug').value;
-  const targetSw1 = $('moveTargetSw1').value;
+  const targetSw1 = '';
   const targetSw2 = $('moveTargetSw2').value;
   const force = $('moveForceCheck').checked;
   const errBox = $('moveError');
@@ -2121,7 +2102,7 @@ $('moveForm').addEventListener('submit', async (e) => {
       const reg = demoStore.registrations.get(nim);
       if (!reg) throw new Error('Data tidak ditemukan.');
       const sameSession = reg.plugId === targetPlugId;
-      if (sameSession && reg.software1 === targetSw1 && reg.software2 === targetSw2) {
+      if (sameSession && (reg.software2 || '') === targetSw2) {
         $('moveModal').classList.add('hidden');
         return;
       }
@@ -2129,23 +2110,19 @@ $('moveForm').addEventListener('submit', async (e) => {
       const newPlug = demoStore.plugs.find((p) => p.id === targetPlugId);
       if (!newPlug) throw new Error('Sesi tujuan tidak ditemukan.');
 
-      const sw1Changing = !sameSession || reg.software1 !== targetSw1;
-      const sw2Changing = !sameSession || reg.software2 !== targetSw2;
+      const sw2Changing = !sameSession || (reg.software2 || '') !== targetSw2;
       if (!force) {
         if (!sameSession && newPlug.filled >= newPlug.quota) throw new Error(`Sesi penuh (${newPlug.filled}/${newPlug.quota}).`);
-        if (sw1Changing && newPlug.sw1Filled[targetSw1] >= newPlug.sw1Quota[targetSw1]) throw new Error(`Kuota ${targetSw1} penuh.`);
         if (sw2Changing && newPlug.sw2Filled[targetSw2] >= newPlug.sw2Quota[targetSw2]) throw new Error(`Kuota ${targetSw2} penuh.`);
       }
       if (oldPlug) {
         if (!sameSession && oldPlug.filled > 0) oldPlug.filled -= 1;
-        if (sw1Changing && reg.software1 && oldPlug.sw1Filled[reg.software1] > 0) oldPlug.sw1Filled[reg.software1] -= 1;
+        if (reg.software1 && oldPlug.sw1Filled[reg.software1] > 0) oldPlug.sw1Filled[reg.software1] -= 1;
         if (sw2Changing && reg.software2 && oldPlug.sw2Filled[reg.software2] > 0) oldPlug.sw2Filled[reg.software2] -= 1;
       }
       if (!sameSession) newPlug.filled += 1;
-      if (sw1Changing) newPlug.sw1Filled[targetSw1] += 1;
       if (sw2Changing) newPlug.sw2Filled[targetSw2] += 1;
       if (force) {
-        newPlug.sw1Quota[targetSw1] = Math.max(newPlug.sw1Quota[targetSw1], newPlug.sw1Filled[targetSw1]);
         newPlug.sw2Quota[targetSw2] = Math.max(newPlug.sw2Quota[targetSw2], newPlug.sw2Filled[targetSw2]);
         newPlug.quota = Math.max(newPlug.quota, newPlug.filled);
       }
@@ -2172,17 +2149,15 @@ $('moveForm').addEventListener('submit', async (e) => {
         if (!regSnap.exists()) throw new Error('Data praktikan tidak ditemukan.');
         const reg = regSnap.data();
         const sameSession = reg.plugId === targetPlugId;
-        if (sameSession && reg.software1 === targetSw1 && reg.software2 === targetSw2) return;
+        if (sameSession && (reg.software2 || '') === targetSw2 && !reg.software1) return;
 
         const destSnap = await tx.get(destRef);
         if (!destSnap.exists()) throw new Error('Sesi tujuan tidak ditemukan.');
         const dest = normalizePlugRecord(destSnap.id, destSnap.data());
 
-        const sw1Changing = !sameSession || reg.software1 !== targetSw1;
-        const sw2Changing = !sameSession || reg.software2 !== targetSw2;
+        const sw2Changing = !sameSession || (reg.software2 || '') !== targetSw2;
         if (!force) {
           if (!sameSession && dest.filled >= dest.quota) throw new Error(`Sesi sudah penuh (${dest.filled}/${dest.quota}).`);
-          if (sw1Changing && dest.sw1Filled[targetSw1] >= dest.sw1Quota[targetSw1]) throw new Error(`Kuota ${targetSw1} penuh.`);
           if (sw2Changing && dest.sw2Filled[targetSw2] >= dest.sw2Quota[targetSw2]) throw new Error(`Kuota ${targetSw2} penuh.`);
         }
 
@@ -2193,10 +2168,7 @@ $('moveForm').addEventListener('submit', async (e) => {
         let nextDestFilled = dest.filled;
 
         if (sameSession) {
-          if (sw1Changing) {
-            if (reg.software1) nextDestSw1[reg.software1] = Math.max(0, (nextDestSw1[reg.software1] || 0) - 1);
-            nextDestSw1[targetSw1] = (nextDestSw1[targetSw1] || 0) + 1;
-          }
+          if (reg.software1) nextDestSw1[reg.software1] = Math.max(0, (nextDestSw1[reg.software1] || 0) - 1);
           if (sw2Changing) {
             if (reg.software2) nextDestSw2[reg.software2] = Math.max(0, (nextDestSw2[reg.software2] || 0) - 1);
             nextDestSw2[targetSw2] = (nextDestSw2[targetSw2] || 0) + 1;
@@ -2217,12 +2189,10 @@ $('moveForm').addEventListener('submit', async (e) => {
             });
           }
           nextDestFilled += 1;
-          nextDestSw1[targetSw1] = (nextDestSw1[targetSw1] || 0) + 1;
           nextDestSw2[targetSw2] = (nextDestSw2[targetSw2] || 0) + 1;
         }
 
         if (force) {
-          nextDestSw1Q[targetSw1] = Math.max(nextDestSw1Q[targetSw1], nextDestSw1[targetSw1]);
           nextDestSw2Q[targetSw2] = Math.max(nextDestSw2Q[targetSw2], nextDestSw2[targetSw2]);
         }
         const nextDestQuota = force ? Math.max(dest.quota, nextDestFilled) : dest.quota;

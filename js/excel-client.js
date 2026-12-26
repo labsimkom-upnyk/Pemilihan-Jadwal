@@ -1,7 +1,8 @@
 import {
   ACARA_LIST,
   DAYS_ORDER,
-  MANDATORY_SOFTWARE
+  MANDATORY_SOFTWARES,
+  MANDATORY_SOFTWARES_LABEL
 } from './schedule-data.js';
 
 export function formatWibTimestamp(dateOrIso) {
@@ -45,10 +46,10 @@ function triggerDownload(blob, filename) {
 }
 
 /**
- * Ekspor Excel (.xlsx) 4 Sheet yang selaras dengan struktur "All Integrated.xlsx":
- *  1. Jadwal Praktikan      (format ACARA 1-6, Senin-Jumat Sesi 1-3 + Sesi Inhal Sabtu, langsung terisi tanpa Err:509)
- *  2. Data Praktikan        (NIM | Nama | Telp | Software 1 | Software 2 | Software Wajib | Hari | Sesi | Keterangan | ...)
- *  3. Ringkasan Kuota Sesi  (rekap kuota & sisa per sesi x per software)
+ * Ekspor Excel (.xlsx) 4 Sheet yang selaras dengan struktur "All Integrated (1).xlsx":
+ *  1. Jadwal Praktikan      (format ACARA 1-7, Senin-Jumat Sesi 1-3 + Sesi Inhal Sabtu, langsung terisi tanpa Err:509)
+ *  2. Data Praktikan        (NIM | Nama | Email UPN | Software Wajib (Micromine, Minescape, Spry) | Software Pilihan (Deswik/Vulcan) | Hari | Sesi | ...)
+ *  3. Ringkasan Kuota Sesi  (rekap kuota & sisa per sesi x Deswik/Vulcan)
  *  4. Belum Memilih (Whitelist)
  */
 export async function exportFinalExcel({ settings, plugs, registrations, unregisteredWhitelist }) {
@@ -71,12 +72,12 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
   function findPraktikanFor(dayKey, shift, software) {
     return sortedRegs.filter((r) => {
       if (r.dayKey !== dayKey || Number(r.shift) !== Number(shift)) return false;
-      if (software === MANDATORY_SOFTWARE) return true;
-      return r.software1 === software || r.software2 === software;
+      if (MANDATORY_SOFTWARES.includes(software)) return true;
+      return r.software2 === software;
     });
   }
 
-  // ==================== SHEET 1: JADWAL PRAKTIKAN (ACARA 1-6) ====================
+  // ==================== SHEET 1: JADWAL PRAKTIKAN (ACARA 1-7) ====================
   const wsJadwal = workbook.addWorksheet('Jadwal Praktikan', {
     views: [{ state: 'frozen', xSplit: 2 }]
   });
@@ -251,7 +252,7 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
           } else {
             const list = findPraktikanFor(dayKey, s + 1, sw);
-            const idxInList = sw === MANDATORY_SOFTWARE ? mandatoryOffset : swOffset;
+            const idxInList = MANDATORY_SOFTWARES.includes(sw) ? mandatoryOffset : swOffset;
             const entry = list[idxInList];
             cell.value = entry ? `${entry.resolvedNama || entry.displayName || entry.nim} (${entry.nim})` : '';
           }
@@ -294,7 +295,7 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
     views: [{ state: 'frozen', ySplit: 2 }]
   });
 
-  wsData.mergeCells('A1:L1');
+  wsData.mergeCells('A1:K1');
   const dtTitle = wsData.getCell('A1');
   dtTitle.value = (settings.practicumTitle || 'DATA PRAKTIKAN LAB SIMKOM 2027').toUpperCase();
   dtTitle.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
@@ -306,9 +307,8 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
     'NIM',
     'Nama',
     'Email UPN',
-    'Software 1',
-    'Software 2',
-    'Software Wajib',
+    'Software Wajib (Acara 1-5)',
+    'Software Pilihan (Acara 6-7)',
     'Hari',
     'Sesi',
     'Keterangan',
@@ -327,8 +327,8 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
   applyThinBorders(hrData, dataHeaders.length);
 
   wsData.columns = [
-    { width: 14 }, { width: 26 }, { width: 32 }, { width: 14 }, { width: 14 },
-    { width: 15 }, { width: 10 }, { width: 10 }, { width: 14 }, { width: 16 },
+    { width: 14 }, { width: 26 }, { width: 32 }, { width: 28 }, { width: 18 },
+    { width: 10 }, { width: 10 }, { width: 14 }, { width: 16 },
     { width: 16 }, { width: 26 }
   ];
 
@@ -338,9 +338,8 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
       r.nim,
       r.resolvedNama || r.displayName || '-',
       r.email || '-',
-      r.software1 || '-',
+      MANDATORY_SOFTWARES_LABEL,
       r.software2 || '-',
-      r.mandatorySoftware || MANDATORY_SOFTWARE,
       r.dayKey || r.dayId || '-',
       `Sesi ${r.shift}`,
       'Terdaftar',
@@ -349,7 +348,7 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
       formatWibTimestamp(r.createdAtDate)
     ];
     row.height = 19;
-    [1, 4, 5, 6, 7, 8, 9, 11].forEach((c) => {
+    [1, 4, 5, 6, 7, 8, 10].forEach((c) => {
       row.getCell(c).alignment = { horizontal: 'center', vertical: 'middle' };
     });
     applyThinBorders(row, dataHeaders.length);
@@ -365,14 +364,14 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
     views: [{ state: 'frozen', ySplit: 4 }]
   });
 
-  wsSummary.mergeCells('A1:K1');
+  wsSummary.mergeCells('A1:I1');
   const titleCell = wsSummary.getCell('A1');
   titleCell.value = `RINGKASAN KUOTA SESI — ${(settings.practicumTitle || 'LAB SIMKOM 2027').toUpperCase()}`;
   titleCell.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FF0F172A' } };
   titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
   wsSummary.getRow(1).height = 24;
 
-  wsSummary.mergeCells('A2:K2');
+  wsSummary.mergeCells('A2:I2');
   const subCell = wsSummary.getCell('A2');
   subCell.value = `Diekspor: ${formatWibTimestamp(new Date())}  |  Total Terdaftar: ${sortedRegs.length} Praktikan`;
   subCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF475569' } };
@@ -380,8 +379,8 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
 
   const sumHeaders = [
     'PLUG', 'HARI', 'SESI', 'WAKTU',
-    'MICROMINE', 'MINESCAPE', 'DESWIK', 'VULCAN',
-    'SPRY (WAJIB)', 'TERISI / KUOTA', 'SISA'
+    'DESWIK', 'VULCAN', 'WAJIB (MICROMINE, MINESCAPE, SPRY)',
+    'TERISI / KUOTA', 'SISA'
   ];
   const hrSum = wsSummary.getRow(4);
   hrSum.values = sumHeaders;
@@ -395,15 +394,13 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
 
   wsSummary.columns = [
     { width: 8 }, { width: 10 }, { width: 8 }, { width: 18 },
-    { width: 13 }, { width: 13 }, { width: 12 }, { width: 12 },
-    { width: 14 }, { width: 15 }, { width: 10 }
+    { width: 12 }, { width: 12 }, { width: 32 },
+    { width: 15 }, { width: 10 }
   ];
 
   plugs.forEach((p, idx) => {
     const row = wsSummary.getRow(idx + 5);
-    const sw1Q = p.sw1Quota || { Micromine: 10, Minescape: 10 };
     const sw2Q = p.sw2Quota || { Deswik: 10, Vulcan: 10 };
-    const sw1F = p.sw1Filled || { Micromine: 0, Minescape: 0 };
     const sw2F = p.sw2Filled || { Deswik: 0, Vulcan: 0 };
     const rem = Math.max(0, p.quota - p.filled);
     row.values = [
@@ -411,8 +408,6 @@ export async function exportFinalExcel({ settings, plugs, registrations, unregis
       p.dayKey || p.dayId,
       p.shift,
       p.waktu,
-      `${sw1F.Micromine || 0}/${sw1Q.Micromine || 10}`,
-      `${sw1F.Minescape || 0}/${sw1Q.Minescape || 10}`,
       `${sw2F.Deswik || 0}/${sw2Q.Deswik || 10}`,
       `${sw2F.Vulcan || 0}/${sw2Q.Vulcan || 10}`,
       `${p.filled}/${p.quota}`,
@@ -469,7 +464,7 @@ function escapeCsvField(val) {
 
 export function exportFinalCsv(registrations) {
   const headers = [
-    'NIM', 'NAMA', 'EMAIL_UPN', 'SOFTWARE_1', 'SOFTWARE_2', 'SOFTWARE_WAJIB',
+    'NIM', 'NAMA', 'EMAIL_UPN', 'SOFTWARE_WAJIB', 'SOFTWARE_PILIHAN',
     'HARI', 'SESI', 'WAKTU', 'KETERANGAN', 'KELAS',
     'STATUS_WHITELIST', 'KODE_TIKET', 'WAKTU_KUNCI_WIB'
   ];
@@ -481,9 +476,8 @@ export function exportFinalCsv(registrations) {
         r.nim,
         r.resolvedNama || r.displayName || '',
         r.email,
-        r.software1 || '',
+        MANDATORY_SOFTWARES_LABEL,
         r.software2 || '',
-        r.mandatorySoftware || MANDATORY_SOFTWARE,
         r.dayKey || r.dayId,
         `Sesi ${r.shift}`,
         r.waktu,

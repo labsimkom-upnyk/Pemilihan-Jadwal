@@ -1,7 +1,8 @@
 /**
  * Jadwal baku praktikum Lab Simkom 2027
- * Disinkronkan dari "All Integrated.xlsx" -> sheet "Jadwal Praktikan" (ACARA 1-6)
- * & sheet "Data Praktikan" (Software 1, Software 2, Software Wajib: Spry, Hari, Sesi).
+ * Disinkronkan dari "All Integrated (1).xlsx" -> sheet "Jadwal Praktikum" & "Jadwal Praktikan" (ACARA 1-7)
+ * Software Wajib (ACARA 1-5): Micromine, Minescape, Spry (otomatis ikut Hari & Sesi pilihan).
+ * Software Pilihan (ACARA 6-7): Deswik atau Vulcan (maks 10/software per sesi, total 20/sesi).
  */
 export const UPN_STUDENT_DOMAIN = 'student.upnyk.ac.id';
 export const UPN_STUDENT_EMAIL_REGEX = /^([0-9]{6,15})@student\.upnyk\.ac\.id$/;
@@ -10,6 +11,8 @@ export const UPN_NIM_REGEX = /^[0-9]{6,15}$/;
 export const SOFTWARE_1_OPTIONS = ['Micromine', 'Minescape'];
 export const SOFTWARE_2_OPTIONS = ['Deswik', 'Vulcan'];
 export const MANDATORY_SOFTWARE = 'Spry';
+export const MANDATORY_SOFTWARES = ['Micromine', 'Minescape', 'Spry'];
+export const MANDATORY_SOFTWARES_LABEL = 'Micromine, Minescape, Spry';
 
 export const DEFAULT_SW_QUOTA = 10;
 export const DEFAULT_SESSION_QUOTA = 20;
@@ -18,15 +21,58 @@ export const DEFAULT_TOTAL_QUOTA = 280;
 export const INHAL_TIME = '09.30 - 11.30 WIB';
 
 /**
- * 6 ACARA praktikum sesuai sheet "Jadwal Praktikan" pada All Integrated.xlsx
+ * 7 ACARA praktikum sesuai sheet "Jadwal Praktikum" & "Jadwal Praktikan" pada All Integrated (1).xlsx
  */
 export const ACARA_LIST = [
   {
     number: 1,
     code: 'ACARA 1',
-    title: 'Pengenalan Umum: Micromine, Minescape, Deswik, Spry, Vulcan',
-    rangeLabel: '26 Apr - 2 Mei 2027',
+    title: 'Micromine: Pit Optimization and Mine Design',
+    rangeLabel: '29 Mar - 3 Apr 2027',
+    mandatory: true,
     slot1Software: 'Micromine',
+    slot2Software: 'Micromine',
+    slot1Count: 10,
+    slot2Count: 10,
+    inhalDateLabel: 'Saturday, 3 Apr 2027',
+    inhalDateId: 'Sabtu, 3 Apr 2027',
+    inhalTime: INHAL_TIME,
+    dates: {
+      Senin: { dateIso: '2027-03-29', dateLabel: 'Monday, 29 Mar 2027', dayId: 'Senin, 29 Mar 2027', holiday: false },
+      Selasa: { dateIso: '2027-03-30', dateLabel: 'Tuesday, 30 Mar 2027', dayId: 'Selasa, 30 Mar 2027', holiday: false },
+      Rabu: { dateIso: '2027-03-31', dateLabel: 'Wednesday, 31 Mar 2027', dayId: 'Rabu, 31 Mar 2027', holiday: false },
+      Kamis: { dateIso: '2027-04-01', dateLabel: 'Thursday, 1 Apr 2027', dayId: 'Kamis, 1 Apr 2027', holiday: false },
+      Jumat: { dateIso: '2027-04-02', dateLabel: 'Friday, 2 Apr 2027', dayId: 'Jumat, 2 Apr 2027', holiday: false }
+    }
+  },
+  {
+    number: 2,
+    code: 'ACARA 2',
+    title: 'Micromine: Stope Optimization and Underground Design',
+    rangeLabel: '5 - 10 Apr 2027',
+    mandatory: true,
+    slot1Software: 'Micromine',
+    slot2Software: 'Micromine',
+    slot1Count: 10,
+    slot2Count: 10,
+    inhalDateLabel: 'Saturday, 10 Apr 2027',
+    inhalDateId: 'Sabtu, 10 Apr 2027',
+    inhalTime: INHAL_TIME,
+    dates: {
+      Senin: { dateIso: '2027-04-05', dateLabel: 'Monday, 5 Apr 2027', dayId: 'Senin, 5 Apr 2027', holiday: false },
+      Selasa: { dateIso: '2027-04-06', dateLabel: 'Tuesday, 6 Apr 2027', dayId: 'Selasa, 6 Apr 2027', holiday: false },
+      Rabu: { dateIso: '2027-04-07', dateLabel: 'Wednesday, 7 Apr 2027', dayId: 'Rabu, 7 Apr 2027', holiday: false },
+      Kamis: { dateIso: '2027-04-08', dateLabel: 'Thursday, 8 Apr 2027', dayId: 'Kamis, 8 Apr 2027', holiday: false },
+      Jumat: { dateIso: '2027-04-09', dateLabel: 'Friday, 9 Apr 2027', dayId: 'Jumat, 9 Apr 2027', holiday: false }
+    }
+  },
+  {
+    number: 3,
+    code: 'ACARA 3',
+    title: 'Minescape: Resource Estimation',
+    rangeLabel: '26 Apr - 1 Mei 2027',
+    mandatory: true,
+    slot1Software: 'Minescape',
     slot2Software: 'Minescape',
     slot1Count: 10,
     slot2Count: 10,
@@ -42,11 +88,12 @@ export const ACARA_LIST = [
     }
   },
   {
-    number: 2,
-    code: 'ACARA 2',
-    title: 'Micromine: Pit Optimization and Mine Design | Minescape: Resource Estimation',
-    rangeLabel: '3 - 9 Mei 2027',
-    slot1Software: 'Micromine',
+    number: 4,
+    code: 'ACARA 4',
+    title: 'Minescape: Pit Optimization and Mine Design',
+    rangeLabel: '3 - 8 Mei 2027',
+    mandatory: true,
+    slot1Software: 'Minescape',
     slot2Software: 'Minescape',
     slot1Count: 10,
     slot2Count: 10,
@@ -68,12 +115,13 @@ export const ACARA_LIST = [
     }
   },
   {
-    number: 3,
-    code: 'ACARA 3',
-    title: 'Micromine: Stope Optimization and Underground Design | Minescape: Pit Optimization and Mine Design',
-    rangeLabel: '10 - 16 Mei 2027',
-    slot1Software: 'Micromine',
-    slot2Software: 'Minescape',
+    number: 5,
+    code: 'ACARA 5',
+    title: 'Spry: Mine Scheduling',
+    rangeLabel: '10 - 15 Mei 2027',
+    mandatory: true,
+    slot1Software: 'Spry',
+    slot2Software: 'Spry',
     slot1Count: 10,
     slot2Count: 10,
     inhalDateLabel: 'Saturday, 15 May 2027',
@@ -88,12 +136,13 @@ export const ACARA_LIST = [
     }
   },
   {
-    number: 4,
-    code: 'ACARA 4',
-    title: 'Spry: Mine Scheduling',
-    rangeLabel: '24 - 30 Mei 2027',
-    slot1Software: 'Spry',
-    slot2Software: 'Spry',
+    number: 6,
+    code: 'ACARA 6',
+    title: 'Deswik: Pit Optimization and Mine Design | Vulcan: Resource Estimation',
+    rangeLabel: '24 - 29 Mei 2027',
+    mandatory: false,
+    slot1Software: 'Deswik',
+    slot2Software: 'Vulcan',
     slot1Count: 10,
     slot2Count: 10,
     inhalDateLabel: 'Saturday, 29 May 2027',
@@ -108,10 +157,11 @@ export const ACARA_LIST = [
     }
   },
   {
-    number: 5,
-    code: 'ACARA 5',
-    title: 'Deswik: Pit Optimization and Mine Design | Vulcan: Resource Estimation',
-    rangeLabel: '31 Mei - 6 Jun 2027',
+    number: 7,
+    code: 'ACARA 7',
+    title: 'Deswik: Stope Optimization and Underground Design | Vulcan: Pit Optimization and Mine Design',
+    rangeLabel: '31 Mei - 5 Jun 2027',
+    mandatory: false,
     slot1Software: 'Deswik',
     slot2Software: 'Vulcan',
     slot1Count: 10,
@@ -131,26 +181,6 @@ export const ACARA_LIST = [
       Rabu: { dateIso: '2027-06-02', dateLabel: 'Wednesday, 2 Jun 2027', dayId: 'Rabu, 2 Jun 2027', holiday: false },
       Kamis: { dateIso: '2027-06-03', dateLabel: 'Thursday, 3 Jun 2027', dayId: 'Kamis, 3 Jun 2027', holiday: false },
       Jumat: { dateIso: '2027-06-04', dateLabel: 'Friday, 4 Jun 2027', dayId: 'Jumat, 4 Jun 2027', holiday: false }
-    }
-  },
-  {
-    number: 6,
-    code: 'ACARA 6',
-    title: 'Deswik: Stope Optimization and Underground Design | Vulcan: Pit Optimization and Mine Design',
-    rangeLabel: '7 - 13 Jun 2027',
-    slot1Software: 'Deswik',
-    slot2Software: 'Vulcan',
-    slot1Count: 10,
-    slot2Count: 10,
-    inhalDateLabel: 'Saturday, 12 Jun 2027',
-    inhalDateId: 'Sabtu, 12 Jun 2027',
-    inhalTime: INHAL_TIME,
-    dates: {
-      Senin: { dateIso: '2027-06-07', dateLabel: 'Monday, 7 Jun 2027', dayId: 'Senin, 7 Jun 2027', holiday: false },
-      Selasa: { dateIso: '2027-06-08', dateLabel: 'Tuesday, 8 Jun 2027', dayId: 'Selasa, 8 Jun 2027', holiday: false },
-      Rabu: { dateIso: '2027-06-09', dateLabel: 'Wednesday, 9 Jun 2027', dayId: 'Rabu, 9 Jun 2027', holiday: false },
-      Kamis: { dateIso: '2027-06-10', dateLabel: 'Thursday, 10 Jun 2027', dayId: 'Kamis, 10 Jun 2027', holiday: false },
-      Jumat: { dateIso: '2027-06-11', dateLabel: 'Friday, 11 Jun 2027', dayId: 'Jumat, 11 Jun 2027', holiday: false }
     }
   }
 ];
@@ -176,26 +206,26 @@ export function getHolidaysForDay(dayKey) {
 }
 
 /**
- * 15 Slot Reguler (Senin-Jumat x Sesi 1-3) berlaku untuk ACARA 1-6.
- * Kuota per sesi: 20 total = 10 Micromine + 10 Minescape (Acara 1-3),
- * 20 Spry wajib (Acara 4), 10 Deswik + 10 Vulcan (Acara 5-6).
+ * 15 Slot Reguler (Senin-Jumat x Sesi 1-3) berlaku untuk ACARA 1-7.
+ * Kuota per sesi: 20 total — wajib Micromine (Acara 1-2), Minescape (Acara 3-4),
+ * Spry (Acara 5), serta pilihan 10 Deswik + 10 Vulcan (Acara 6-7).
  */
 export const DEFAULT_PLUGS = [
-  { id: 'plug-01', plugNumber: 1,  dayKey: 'Senin',  dateIso: '2027-04-26', dateLabel: 'Monday, 26 Apr 2027',    dayId: 'Senin',  shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-02', plugNumber: 2,  dayKey: 'Senin',  dateIso: '2027-04-26', dateLabel: 'Monday, 26 Apr 2027',    dayId: 'Senin',  shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-03', plugNumber: 3,  dayKey: 'Senin',  dateIso: '2027-04-26', dateLabel: 'Monday, 26 Apr 2027',    dayId: 'Senin',  shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-04', plugNumber: 4,  dayKey: 'Selasa', dateIso: '2027-04-27', dateLabel: 'Tuesday, 27 Apr 2027',   dayId: 'Selasa', shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-05', plugNumber: 5,  dayKey: 'Selasa', dateIso: '2027-04-27', dateLabel: 'Tuesday, 27 Apr 2027',   dayId: 'Selasa', shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-06', plugNumber: 6,  dayKey: 'Selasa', dateIso: '2027-04-27', dateLabel: 'Tuesday, 27 Apr 2027',   dayId: 'Selasa', shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-07', plugNumber: 7,  dayKey: 'Rabu',   dateIso: '2027-04-28', dateLabel: 'Wednesday, 28 Apr 2027', dayId: 'Rabu',   shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-08', plugNumber: 8,  dayKey: 'Rabu',   dateIso: '2027-04-28', dateLabel: 'Wednesday, 28 Apr 2027', dayId: 'Rabu',   shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-09', plugNumber: 9,  dayKey: 'Rabu',   dateIso: '2027-04-28', dateLabel: 'Wednesday, 28 Apr 2027', dayId: 'Rabu',   shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-10', plugNumber: 10, dayKey: 'Kamis',  dateIso: '2027-04-29', dateLabel: 'Thursday, 29 Apr 2027',  dayId: 'Kamis',  shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-11', plugNumber: 11, dayKey: 'Kamis',  dateIso: '2027-04-29', dateLabel: 'Thursday, 29 Apr 2027',  dayId: 'Kamis',  shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-12', plugNumber: 12, dayKey: 'Kamis',  dateIso: '2027-04-29', dateLabel: 'Thursday, 29 Apr 2027',  dayId: 'Kamis',  shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-13', plugNumber: 13, dayKey: 'Jumat',  dateIso: '2027-04-30', dateLabel: 'Friday, 30 Apr 2027',    dayId: 'Jumat',  shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-14', plugNumber: 14, dayKey: 'Jumat',  dateIso: '2027-04-30', dateLabel: 'Friday, 30 Apr 2027',    dayId: 'Jumat',  shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
-  { id: 'plug-15', plugNumber: 15, dayKey: 'Jumat',  dateIso: '2027-04-30', dateLabel: 'Friday, 30 Apr 2027',    dayId: 'Jumat',  shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE }
+  { id: 'plug-01', plugNumber: 1,  dayKey: 'Senin',  dateIso: '2027-03-29', dateLabel: 'Monday, 29 Mar 2027',    dayId: 'Senin',  shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-02', plugNumber: 2,  dayKey: 'Senin',  dateIso: '2027-03-29', dateLabel: 'Monday, 29 Mar 2027',    dayId: 'Senin',  shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-03', plugNumber: 3,  dayKey: 'Senin',  dateIso: '2027-03-29', dateLabel: 'Monday, 29 Mar 2027',    dayId: 'Senin',  shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-04', plugNumber: 4,  dayKey: 'Selasa', dateIso: '2027-03-30', dateLabel: 'Tuesday, 30 Mar 2027',   dayId: 'Selasa', shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-05', plugNumber: 5,  dayKey: 'Selasa', dateIso: '2027-03-30', dateLabel: 'Tuesday, 30 Mar 2027',   dayId: 'Selasa', shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-06', plugNumber: 6,  dayKey: 'Selasa', dateIso: '2027-03-30', dateLabel: 'Tuesday, 30 Mar 2027',   dayId: 'Selasa', shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-07', plugNumber: 7,  dayKey: 'Rabu',   dateIso: '2027-03-31', dateLabel: 'Wednesday, 31 Mar 2027', dayId: 'Rabu',   shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-08', plugNumber: 8,  dayKey: 'Rabu',   dateIso: '2027-03-31', dateLabel: 'Wednesday, 31 Mar 2027', dayId: 'Rabu',   shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-09', plugNumber: 9,  dayKey: 'Rabu',   dateIso: '2027-03-31', dateLabel: 'Wednesday, 31 Mar 2027', dayId: 'Rabu',   shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-10', plugNumber: 10, dayKey: 'Kamis',  dateIso: '2027-04-01', dateLabel: 'Thursday, 1 Apr 2027',   dayId: 'Kamis',  shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-11', plugNumber: 11, dayKey: 'Kamis',  dateIso: '2027-04-01', dateLabel: 'Thursday, 1 Apr 2027',   dayId: 'Kamis',  shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-12', plugNumber: 12, dayKey: 'Kamis',  dateIso: '2027-04-01', dateLabel: 'Thursday, 1 Apr 2027',   dayId: 'Kamis',  shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-13', plugNumber: 13, dayKey: 'Jumat',  dateIso: '2027-04-02', dateLabel: 'Friday, 2 Apr 2027',     dayId: 'Jumat',  shift: 1, waktu: '07.00 - 09.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-14', plugNumber: 14, dayKey: 'Jumat',  dateIso: '2027-04-02', dateLabel: 'Friday, 2 Apr 2027',     dayId: 'Jumat',  shift: 2, waktu: '09.30 - 11.30 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE },
+  { id: 'plug-15', plugNumber: 15, dayKey: 'Jumat',  dateIso: '2027-04-02', dateLabel: 'Friday, 2 Apr 2027',     dayId: 'Jumat',  shift: 3, waktu: '13.00 - 15.00 WIB', quota: DEFAULT_SESSION_QUOTA, sw1Quota: { Micromine: DEFAULT_SW_QUOTA, Minescape: DEFAULT_SW_QUOTA }, sw2Quota: { Deswik: DEFAULT_SW_QUOTA, Vulcan: DEFAULT_SW_QUOTA }, mandatorySoftware: MANDATORY_SOFTWARE }
 ];
 
 export const DEFAULT_CONFIG = {
