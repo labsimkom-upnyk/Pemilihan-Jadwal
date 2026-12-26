@@ -225,7 +225,7 @@
         <div id="initDbCard" class="banner setup-banner hidden">
           <div class="banner-body">
             <strong>Database Firestore Masih Kosong</strong>
-            <p>Klik tombol di samping untuk membuat dokumen <code>config/main</code> dan seluruh <strong>15 Sesi Jadwal (ACARA 1–6, 26 Apr – 13 Jun 2027)</strong> secara otomatis.</p>
+            <p>Klik tombol di samping untuk membuat dokumen <code>config/main</code> dan seluruh <strong>15 Sesi Jadwal (ACARA 1–7, 29 Mar – 5 Jun 2027)</strong> secara otomatis.</p>
           </div>
           <button id="btnInitFirestore" class="btn btn-primary">Inisialisasi 15 Sesi &amp; Pengaturan Awal</button>
         </div>
@@ -299,7 +299,7 @@
                   <tr>
                     <th>No</th>
                     <th>Hari &amp; Sesi</th>
-                    <th>Software (1 / 2 / Wajib)</th>
+                    <th>Software (Pilihan / Wajib)</th>
                     <th>NIM (Dari Email)</th>
                     <th>Email UPN &amp; Nama</th>
                     <th>Kelas (Whitelist)</th>
@@ -373,7 +373,6 @@
                   <tr>
                     <th>Sesi</th>
                     <th>Waktu</th>
-                    <th>Micromine / Minescape</th>
                     <th>Deswik / Vulcan</th>
                     <th>Terisi / Total</th>
                     <th>Kuota / Software</th>
@@ -469,21 +468,18 @@
           <label for="moveTargetPlug">Pilih Hari &amp; Sesi Tujuan</label>
           <select id="moveTargetPlug" class="input" required></select>
         </div>
-        <div class="form-row-2">
-          <div class="field">
-            <label for="moveTargetSw1">Software 1 (Acara 1–3)</label>
-            <select id="moveTargetSw1" class="input" required>
-              <option value="Micromine">Micromine</option>
-              <option value="Minescape">Minescape</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="moveTargetSw2">Software 2 (Acara 5–6)</label>
-            <select id="moveTargetSw2" class="input" required>
-              <option value="Deswik">Deswik</option>
-              <option value="Vulcan">Vulcan</option>
-            </select>
-          </div>
+        <div class="field hidden">
+          <label for="moveTargetSw1">Software 1 (Nonaktif)</label>
+          <select id="moveTargetSw1" class="input">
+            <option value=""></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="moveTargetSw2">Software Pilihan (Acara 6–7)</label>
+          <select id="moveTargetSw2" class="input" required>
+            <option value="Deswik">Deswik</option>
+            <option value="Vulcan">Vulcan</option>
+          </select>
         </div>
         <label class="toggle-inline">
           <input type="checkbox" id="moveForceCheck" />
